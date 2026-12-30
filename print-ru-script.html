@@ -51,6 +51,7 @@
       box-shadow: 0 0 0 3px rgba(34, 34, 34, 0.08);
       background: #fff;
     }
+    textarea.drag { border-color: #1f1f22; background: #f0f7ff; }
     .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
     button {
       padding: 9px 18px;
@@ -253,6 +254,8 @@
     <div class="actions">
       <button id="build">Собрать таблицу</button>
       <button id="print" class="secondary">Печать / PDF</button>
+      <button class="secondary" id="load" type="button">Открыть JSON…</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
     </div>
     <p id="status"></p>
   </section>
@@ -612,6 +615,35 @@
 
     document.getElementById("build").addEventListener("click", build);
     document.getElementById("print").addEventListener("click", printSheet);
+
+    const inputEl = document.getElementById("input");
+    const fileEl = document.getElementById("file");
+    
+    async function loadFile(file) {
+      if (!file) return;
+      inputEl.value = await file.text();
+      document.getElementById("status").textContent = `Загружен файл: ${file.name}`;
+    }
+    
+    document.getElementById("load").addEventListener("click", () => fileEl.click());
+    fileEl.addEventListener("change", () => {
+      loadFile(fileEl.files[0]);
+      fileEl.value = "";
+    });
+    
+    ["dragenter", "dragover"].forEach(ev =>
+      inputEl.addEventListener(ev, e => {
+        e.preventDefault();
+        inputEl.classList.add("drag");
+      })
+    );
+    ["dragleave", "drop"].forEach(ev =>
+      inputEl.addEventListener(ev, e => {
+        e.preventDefault();
+        inputEl.classList.remove("drag");
+      })
+    );
+    inputEl.addEventListener("drop", e => loadFile(e.dataTransfer.files[0]));
   </script>
 </body>
 </html>
